@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Birthday wishes</title>
+<style>
+:root{--bg1:#d9eeff;--bg2:#8ccbf5;--card:#d3eafd;--text:#1a56a8;--muted:#1d4f94;--btn:#3b8ee0;--btn2:#bfe2fb;--sh:rgba(59,142,224,.28);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100vh;height:100dvh;overflow:hidden;font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Noto Sans Tamil',sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);text-align:center}
+.wrap{position:fixed;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wrap::-webkit-scrollbar{display:none}
+.step{width:100%;min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(60px + env(safe-area-inset-bottom,0px));scrollbar-width:none}.step>*{max-width:460px}
+.step::-webkit-scrollbar{display:none;width:0;height:0}
+.heart{font-size:2rem;animation:beat 1.6s ease-in-out infinite}
+h1{font-size:clamp(1.6rem,7vw,2.2rem);line-height:1.3;font-weight:800;letter-spacing:.2px}
+h2{font-size:1.45rem;font-weight:600;line-height:1.35}
+p{font-size:1.12rem;line-height:1.65}
+b{font-weight:800}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:2px solid rgba(255,255,255,.8);border-radius:22px;padding:18px 16px;box-shadow:0 10px 28px var(--sh);width:100%;text-align:left}
+.card.c{text-align:center}
+.card p+p{margin-top:8px}
+button{font:inherit;font-size:1.05rem;font-weight:500;color:#fff;background:var(--btn);border:0;border-radius:999px;min-height:52px;padding:13px 30px;cursor:pointer;box-shadow:0 8px 18px var(--sh);transition:transform .15s;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.96)}
+button.alt{background:var(--btn2);color:#1f3f61}
+button:focus-visible{outline:3px solid var(--btn2);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.hide{display:none!important}
+.kimg{width:100%;max-width:460px;max-height:58vh;object-fit:contain;border-radius:22px;box-shadow:0 10px 28px var(--sh)}
+#songs{display:flex;flex-direction:column;gap:12px;width:100%}
+.song{width:100%;background:var(--card);border:2px solid rgba(255,255,255,.8);border-radius:20px;padding:16px;box-shadow:0 8px 22px var(--sh);animation:up .6s ease both}
+.song .t{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.song button{margin-top:4px}
+.song .rv{margin-top:12px;animation:up .5s ease both}
+.song .l{font-size:1.2rem;line-height:1.5;font-weight:500;white-space:pre-line}
+.song .e{margin-top:8px;font-size:1.05rem;color:var(--muted)}
+.fl{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.fl span{position:absolute;bottom:-60px;opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.6}50%{transform:translate(18px,-55vh) rotate(15deg)}90%{opacity:.6}100%{transform:translate(-14px,-115vh) rotate(-12deg);opacity:0}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hint,.dots,.nav{display:none!important}
+.pic{width:100%;aspect-ratio:1/1;max-height:42vh;border-radius:22px;overflow:hidden}
+#dealpic{animation:up .7s ease both}#dealpic img{width:100%;height:100%;object-fit:cover}
+/* game */
+#game{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#d9eeff,#8ccbf5);color:#1a56a8;transition:opacity .6s;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow:hidden}
+#game.gout{opacity:0}
+#gcv{position:absolute;inset:0;width:100%;height:100%}
+#gbox{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(217,238,255,.85)}
+#gbox.hide{display:none!important}
+#ghud{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-size:1.6rem;font-weight:800;pointer-events:none}
+#gtxt{position:absolute;z-index:2;left:0;right:0;top:30%;text-align:center;font-weight:800;font-size:1.6rem;pointer-events:none;opacity:0}
+#gintro{position:absolute;inset:0;z-index:5;background:#fbf6ea center bottom/cover no-repeat;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(15vh + env(safe-area-inset-top,0px)) 22px 0;opacity:0;transition:opacity 1s ease}
+#gintro.on{opacity:1}
+#gintro h1{font-size:clamp(2rem,9.5vw,3.1rem);font-weight:900;line-height:1.25;color:#1a56a8;letter-spacing:.3px;text-shadow:0 2px 14px rgba(255,255,255,.95);animation:gup 1.5s ease both .3s}
+@keyframes gup{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+</style></head>
+<body>
+<div id="game">
+  <canvas id="gcv"></canvas>
+  <div id="ghud" class="hide">🎂 <span id="gn">0</span> / 21</div>
+  <div id="gtxt"></div>
+  <div id="gbox"></div>
+  <div id="gintro" class="hide"></div>
+</div>
+<main class="wrap">
+
+<section class="step" id="s0">
+  <div class="heart">💗</div>
+  <h1>Oii Kutty Eruma </h1>
+  <div class="card c"><p>Celebrating your birthday brings me a happiness ❤️ It fills my heart with joy and brings the biggest smile to my face 😁 You are a beautiful soul born into this world with the divine blessings of Lord Murugan ☺️</p></div>
+</section>
+
+<section class="step" id="s1">
+  <button data-reveal="r1">Wait… there's more 🥰</button>
+  <div class="card hide" id="r1">
+    <p><b>Happiee Birthday Vaalu 🫂😚💗</b></p>
+    <p>You've been so many things to me — like a parent, a sibling, and a close friend, all in one person 🥰</p>
+    <p>The way you care for me, look after me, ask what I need and make sure I'm okay means more to me than I can explain ☺️</p>
+    <p>I love how you always find a reason to tease me, make fun of me and turn even the simplest moments into laughter. No matter how much you tease me, you're the person I run to 😂❤️</p>
+    <p>I just wish to see you happy, make you feel special ☺️ especially on your birthday 🎂 May Lord Murugan bless you with endless happiness, good health, peace and success ✨ Keep smiling and stay happy always 😁 You deserve all the beautiful things life has to offer 💗</p>
+  </div>
+</section>
+
+<section class="step" id="s2">
+  <button data-reveal="r2">A letter for you 💌</button>
+  <div id="r2" class="hide" style="width:100%;display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <p>Dear My Fav Person,</p>
+      <p>One thing I truly love about us is how different and unique our bond is. The way we communicate, understand each other, and even the little things we do have a special kind of uniqueness. Even our arguments and the way you tease me bring me a different kind of happiness. Honestly, I love those little moments more than I can explain 🥰</p>
+      <p>Sometimes, I miss your presence more than I say 🫂❤️‍🩹</p>
+      <p>The way you express your love for me every single day is something I genuinely adore 🥰 Every little expression of love, every bit of care, and every effort you make means so much to me 🤗 I feel truly blessed to receive that kind of love from you 😙 Thank you for being the person you are, for loving me in your own special way 🫂 I hope you never stop expressing your love just the way you do now, because honestly, I love every bit of it 😉 And I promise I'll always try to give you the more love, care and happiness that you deserve 💗</p>
+      <p>We've had misunderstandings and fights between us. But no matter how many little fights or arguments come our way. Whatever happens, let's keep our fights between us. We can fight, argue, tease each other, but please chellam, never stay silent. I never want to lose you 🫂</p>
+      <p>Remember this always, no matter what happens, I will never let you go for anyone or anything. You are always mine. Mind it! 👊🏻💗 Luv u Trouser paandi 🫂</p>
+      <p>Forever yours, Abi</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s2b">
+  <img class="kimg" alt="" src="kitten.jpg">
+  <div class="row" id="kyn">
+    <button data-kid="yes">Yes</button>
+    <button class="alt" data-kid="no">No</button>
+  </div>
+  <div class="card c hide" id="kans"><p id="kanst"></p></div>
+</section>
+
+<section class="step" id="s4">
+  <h2>Make a wish ✨</h2>
+  <p class="muted">Close your eyes, take a deep breath, and wish for something beautiful</p>
+</section>
+
+<section class="step" id="s5">
+  <h2>Is your wish ready? 🌠</h2>
+  <button data-reveal="r5">☺️</button>
+  <div class="card hide" id="r5">
+    <p>Whatever you wished for, I hope it finds its way to you — softly, beautifully and right on time 🪄🤍</p>
+    <p>And if the universe needs a little help, I'm right here to help make it come true. You are so deserving of every good thing that's coming your way ☺️</p>
+    <p>Keep believing, keep smiling, and keep being the wonderful person you are 😸❤️</p>
+    <p>Oii erumaa, always stay happy, okay? ❤️ I really wish that the life we dream of becomes ours, that we achieve all our dreams, and that we take good care of our appa and amma and give them the life they deserve ❤️ Take good care of Aathi kutty, okay? Teach him all the good things, understand his needs, and always be there for him like a good friend and mama ☺️🤍</p>
+    <p>And one more thing, you've been through so many difficult situations in life, chellam 🫂 You've silently handled so much pain without showing it to anyone, especially hiding your struggles from amma and appa because you didn't want them to worry ❤️‍🩹 But you shouldn't have to keep everything to yourself anymore. From now on, I'm here, okay? I'll listen to everything you want to say, no matter what it is ☺️ I'll always be there to listen, even if it's something small or silly 😜🫂</p>
+    <p>Whenever life feels heavy, I want you to know that you always have a safe place ❤️ My shoulder will always be yours to lean on, and my lap will always be there for you to rest your head 🥰 I want to do all the little things for you, plan tiny surprises, find little ways to make you happy, and take care of you in every way I can ☺️💓 I want to see you smile. Never feel like you're alone in anything 🫂 I love listening to you, understanding you, and being there for you 🤗</p>
+    <p>You're not just someone in my life. you are my life 🌍❤️ You are my love 🤩 my everything 🫶🏻 and I want to be there for you through every little thing 😚 Your happiness means the world to me, and I'll always be there to listen, understand, support, and care for you 🥰🫂 Always remember, you have me 😉<br>Deal ah? No deal ah? 😼</p>
+  </div>
+</section>
+
+<section class="step" id="s6">
+  <h2>Deal or No Deal? 😼 </h2>
+  <div class="row" id="dn">
+    <button data-deal="deal">Deal 💗</button>
+    <button class="alt" data-deal="no">No Deal </button>
+  </div>
+  <div class="card c hide" id="dmsg"><p id="dmsgt" style="white-space:pre-line"></p></div>
+  <div class="pic hide" id="dealpic"></div>
+</section>
+
+<section class="step" id="s7">
+  <h2>Songs for you 🎶</h2>
+  <button data-reveal="songs">Tap to see the songs 🎵</button>
+  <div id="songs" class="hide">
+    <div class="song"><div class="t">🎵 Song 1</div>
+      <button class="alt" data-line="0">This line is for you</button>
+      <div class="rv hide" id="sl0">
+        <div class="l">அன்பே என் காலை மாலை உன்னாலே-உன்னாலே தோன்றும்
+என் வாழ்வின் அர்த்தமாக வந்தாயே
+நில்லாமல் ஓடி-ஓடி நான் தேடும் என் தேடல் நீதான்
+சொல்லாத ஊடல்-கூடல் தந்தாயே
+கண்கள் உள்ள காரணம்
+உன்னை பார்க்கத்தானடி
+வாழும் காலம் யாவும் உன்னை பார்க்க இந்த கண்கள் போதாதே</div>
+        <div class="e">Your eyes hold a kind of magic that makes me forget everything else 👀❤️</div>
+      </div>
+    </div>
+
+    <div class="song"><div class="t">🎵 Song 2</div>
+      <button class="alt" data-line="1">This line is for you</button>
+      <div class="rv hide" id="sl1">
+        <div class="l">பறவை பறக்கும் போது
+ஆகாயம் தொலைந்து போகும்
+பார்வை பறவை மீதே பதிந்திருக்கும்
+விழி உன்னை காணும் போது
+உலகம் தொலைந்து போகும்
+என் கண்கள் உந்தன் மீதே விழுந்திருக்கும்</div>
+        <div class="e">Every time I'm with you, I lose myself in a universe of my own 🫠</div>
+      </div>
+    </div>
+
+    <div class="song"><div class="t">🎵 Song 3</div>
+      <button class="alt" data-line="2">This line is for you</button>
+      <div class="rv hide" id="sl2">
+        <div class="l">தூரம் நின்று என்னை
+பார்த்தால் நான் தூண்டில்
+மீனாய் ஆவேன் தினம்
+தூக்கம் கெட்டு போவேன்
+வந்தால் நான் வாழ்வேன்</div>
+        <div class="e">Sometimes, just one look from you heals parts of me that words never could 😊</div>
+      </div>
+    </div>
+
+    <div class="song"><div class="t">🎵 Song 4</div>
+      <button class="alt" data-line="3">This line is for you</button>
+      <div class="rv hide" id="sl3">
+        <div class="l">சாமிப் பாத்த ஏழைப் போல
+காதல் நீயும் காட்ட
+அந்த நொடியில
+மனம் நொறுங்கிய கதை
+ஆனிவேரை ஆட்ட
+நூலுக்கேத்த சேலைப் போல
+போதும் போதும் சேட்டை
+ஒத்த உசிரையும் இனி
+உனக்கென தருவேனே தாலாட்ட</div>
+        <div class="e">I wish I could stay close to you, because your presence brings me a happiness nothing else can 🫂</div>
+      </div>
+    </div>
+
+    <div class="song"><div class="t">🎵 Song 5</div>
+      <button class="alt" data-line="4">This line is for you</button>
+      <div class="rv hide" id="sl4">
+        <div class="l">செந்தணலா நெஞ்சிருக்க
+உன் நெனப்பே தூறல் அடிக்கும்
+ஊர் நெழலா நான் இருக்க
+என் நெசமே நீதாண்டி
+முத்தத்த தாயேன் ராசாத்தி
+மொத்தமும் தாரேன் கைமாத்தி</div>
+        <div class="e">I want to create more and more crazy, silly, and unforgettable romantic memories with you ✨👀💋</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s8">
+  <div class="heart">🤗</div>
+  <h1>Happy Birthday Kutty Eruma 😘 </h1>
+  <p class="muted">Just for you and for your smile ☺ </p>
+  <button class="alt" id="again">Replay 🔄</button>
+</section>
+
+</main>
+<div class="fl" id="fl" aria-hidden="true"></div>
+
+<script>
+const IMG_DEAL = "";
+const IMG_NODEAL = "";
+const DEAL_MSG = "Deal Happiee ! Abi always yours\nOnce Again Happie Birthday Kuttyma 💋🫂💗";
+const NODEAL_MSG = "No deal? No la solla kudathu Happy ah iru epothum kutty eruma 👊🏻😼";
+const KMSG = {
+  yes:"abi kita thanthu than aaganum abi bathrmaa pathukuren unaa 🫂☺️",
+  no:"unga mummy kuduthu than aaganum ilana abi kadathitu poiduven sir ah pathukonga 😼"
+};
+
+const $=s=>document.querySelector(s);
+const track=$('.wrap');
+
+// floating emojis
+const EM=['🪄','😸','🧸','🎀','🤩','💕'];
+$('#fl').innerHTML=Array.from({length:16},(_,i)=>'<span style="left:'+(Math.random()*92)+'%;font-size:'+(20+Math.random()*20)+'px;animation-duration:'+(9+Math.random()*9)+'s;animation-delay:-'+(Math.random()*14)+'s">'+EM[i%6]+'</span>').join('');
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reveal){
+    const t=$('#'+b.dataset.reveal);
+    t.classList.remove('hide');b.classList.add('hide');
+    t.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  if(b.dataset.deal){
+    const d=b.dataset.deal==='deal',img=d?IMG_DEAL:IMG_NODEAL,p=$('#dealpic');
+    $('#dn').classList.add('hide');
+    $('#dmsgt').textContent=d?DEAL_MSG:NODEAL_MSG;
+    $('#dmsg').classList.remove('hide');
+    if(img){setTimeout(()=>{p.innerHTML='<img alt="" src="'+img+'">';p.classList.remove('hide');p.scrollIntoView({behavior:'smooth',block:'center'})},1500)}
+  }
+  if(b.dataset.kid){
+    $('#kanst').textContent=KMSG[b.dataset.kid];
+    $('#kans').classList.remove('hide');$('#kyn').classList.add('hide');
+    $('#kans').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  if(b.dataset.line){
+    const r=$('#sl'+b.dataset.line);r.classList.toggle('hide');
+    r.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  if(b.id==='again'){track.scrollTo({top:0,behavior:'smooth'})}
+});
+
+/* ============ GAME: Stack the Cake ============ */
+(function(){
+var g=document.getElementById('game'),cv=document.getElementById('gcv'),cx=cv.getContext('2d'),
+    box=document.getElementById('gbox'),hud=document.getElementById('ghud'),
+    gn=document.getElementById('gn'),tx=document.getElementById('gtxt');
+var GOAL=21,H=34,BASE=240,W=0,Hh=0,layers=[],cur=null,pieces=[],n=0,on=false,last=0,camY=0,tcam=0;
+
+function size(){
+  if(!g.isConnected)return;
+  var d=window.devicePixelRatio||1;W=g.clientWidth;Hh=g.clientHeight;
+  cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener('resize',size);size();
+
+function col(i){return 'hsl('+(200+(i*9)%50)+',80%,'+(74-(i%5)*3)+'%)'}
+function yOf(i){return Hh-100-(i+1)*H+camY}
+function rr(x,y,w,h,r,f){cx.fillStyle=f;cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h);cx.fill()}
+function say(t){
+  tx.textContent=t;tx.style.transition='none';tx.style.opacity=1;tx.style.transform='translateY(0)';
+  setTimeout(function(){tx.style.transition='all .8s';tx.style.opacity=0;tx.style.transform='translateY(-34px)'},30);
+}
+function show(title,msg,btn,cb){
+  box.innerHTML='<h1>'+title+'</h1><p>'+msg+'</p>'+(btn?'<button id="gb">'+btn+'</button>':'');
+  box.classList.remove('hide');
+  if(btn)document.getElementById('gb').onclick=cb;
+}
+function reset(){
+  var bw=Math.min(BASE,W*.62);
+  layers=[{x:(W-bw)/2,w:bw}];cur=null;pieces=[];n=0;camY=0;tcam=0;gn.textContent=0;
+}
+function spawn(){var top=layers[layers.length-1];cur={x:-top.w*.4,w:top.w,dir:1}}
+
+function start(){
+  reset();box.classList.add('hide');hud.classList.remove('hide');on=true;spawn();
+}
+function lose(){
+  on=false;if(navigator.vibrate)navigator.vibrate(150);
+  show('Oops! 😅','Try again to win and see what is inside this 🎁❤️','Try again 🔁',start);
+}
+function win(){
+  on=false;cur=null;hud.classList.add('hide');if(navigator.vibrate)navigator.vibrate([80,60,80,60,200]);
+  show('You did it! 🎉😽','Welcome…');
+  setTimeout(function(){g.classList.add('gout');setTimeout(function(){g.remove()},600)},1700);
+}
+function drop(){
+  if(!on||!cur)return;
+  var top=layers[layers.length-1];
+  var nx=Math.max(cur.x,top.x),nr=Math.min(cur.x+cur.w,top.x+top.w),ow=nr-nx;
+  var y=yOf(layers.length),c=col(layers.length);
+  if(ow<=2){pieces.push({x:cur.x,w:cur.w,y:y,vy:0,c:c});cur=null;lose();return}
+  var perfect=Math.abs(cur.x-top.x)<12;
+  if(perfect){
+    nx=top.x;ow=Math.min(top.w+10,BASE);say('Perfect! ✨');
+    if(navigator.vibrate)navigator.vibrate(20);
+  }else{
+    if(cur.x<top.x)pieces.push({x:cur.x,w:top.x-cur.x,y:y,vy:0,c:c});
+    else pieces.push({x:top.x+top.w,w:(cur.x+cur.w)-(top.x+top.w),y:y,vy:0,c:c});
+  }
+  layers.push({x:nx,w:ow});n++;gn.textContent=n;
+  if(n>=GOAL){win();return}
+  if(n===10)say('Halfway there! 🔥');
+  if(n===18)say('Almost there! 😍');
+  spawn();
+}
+g.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;drop()});
+
+function draw(){
+  cx.clearRect(0,0,W,Hh);
+  rr(W*.08,Hh-100+camY,W*.84,16,8,'#ffffff');
+  for(var i=0;i<layers.length;i++){
+    var l=layers[i],y=yOf(i);
+    rr(l.x,y,l.w,H-3,9,col(i));rr(l.x,y,l.w,8,5,'rgba(255,255,255,.55)');
+  }
+  if(cur&&on){var yc=yOf(layers.length);rr(cur.x,yc,cur.w,H-3,9,col(layers.length));rr(cur.x,yc,cur.w,8,5,'rgba(255,255,255,.55)')}
+  cx.globalAlpha=.85;
+  for(var k=0;k<pieces.length;k++){var p=pieces[k];rr(p.x,p.y,p.w,H-3,9,p.c)}
+  cx.globalAlpha=1;
+  if(n>=GOAL){var t=layers[layers.length-1];cx.font='56px serif';cx.textAlign='center';cx.fillText('🎂',t.x+t.w/2,yOf(layers.length-1)-4)}
+}
+function loop(t){
+  if(!g.isConnected)return;
+  var dt=Math.min(.05,(t-last)/1000);last=t;
+  if(on&&cur){
+    var v=Math.min(110+n*11,300);cur.x+=cur.dir*v*dt;
+    var lo=-cur.w*.4,hi=W-cur.w*.6;
+    if(cur.x>hi){cur.x=hi;cur.dir=-1}
+    if(cur.x<lo){cur.x=lo;cur.dir=1}
+  }
+  tcam=Math.max(0,(layers.length-6)*H);camY+=(tcam-camY)*Math.min(1,dt*6);
+  for(var k=pieces.length-1;k>=0;k--){var p=pieces[k];p.vy+=1500*dt;p.y+=p.vy*dt;if(p.y>Hh+120)pieces.splice(k,1)}
+  draw();requestAnimationFrame(loop);
+}
+reset();
+var START_IMG="intro.jpg";
+function rules(){show('Stack the Cake 🎂','Tap to drop each layer and stack them as neatly as you can.<br>Build <b>21 layers</b> (one for each year 💙) to unlock your birthday surprise 🎁','Start 🎮',start)}
+function intro(){
+  var el=document.getElementById('gintro');
+  el.style.backgroundImage='url('+START_IMG+')';
+  el.innerHTML='<h1>Happie Birthday Vaalu 😘🫂</h1>';
+  el.classList.remove('hide');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on')})});
+  var done=false;
+  function next(){if(done)return;done=true;el.classList.remove('on');setTimeout(function(){el.remove();rules()},1000)}
+  setTimeout(next,8500);el.addEventListener('pointerdown',next);
+}
+if(START_IMG){intro()}else{rules()}
+requestAnimationFrame(function(t){last=t;loop(t)});
+})();
+</script>
+</body></html>
